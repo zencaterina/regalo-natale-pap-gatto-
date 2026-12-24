@@ -1,1 +1,457 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎄 miao 🎄</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #111111;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .screen {
+      display: none;
+      min-height: calc(100vh - 76px);
+      width: 100%;
+      padding: 36px 20px 100px;
+      position: relative;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .screen.active { display: flex; }
+
+    .meme-img {
+      width: min(290px, 78vw);
+      max-height: 290px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-bottom: 22px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+
+    .riddle {
+      font-size: clamp(1.2rem, 3.8vw, 1.65rem);
+      line-height: 1.55;
+      max-width: 540px;
+      margin: 0 0 28px;
+      font-weight: 500;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: min(400px, 92vw);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1.5px solid #111111;
+      background: #ffffff;
+      color: #111111;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: transform 0.12s ease, background 0.12s ease, opacity 0.2s ease;
+    }
+    button:hover { background: #f4f6fa; }
+    button:active { transform: scale(0.98); }
+
+    .opt-btn.visited {
+      opacity: 0.6;
+      background: #f1f3f5;
+    }
+
+    #fourthOptionBtn {
+      display: none;
+      margin-top: 14px;
+      background: #111111;
+      color: #ffffff;
+    }
+    #fourthOptionBtn.show { display: inline-block; }
+
+    .feedback {
+      margin-top: 16px;
+      min-height: 28px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1d4ed8;
+    }
+
+    /* Schermata gioco borsetta azzurra 3D */
+    .game-arena {
+      position: relative;
+      width: min(680px, 94vw);
+      height: 400px;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 18px;
+      background: #ffffff;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    #bagBtn {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border: none;
+      background: transparent;
+      padding: 6px;
+      width: 116px;
+      height: 116px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: left 0.14s ease-out, top 0.14s ease-out, transform 0.15s ease;
+    }
+    #bagBtn:hover { background: transparent; }
+
+    .taunt {
+      font-size: 1.25rem;
+      font-weight: 700;
+      min-height: 36px;
+      color: #0f172a;
+    }
+
+    /* Finale */
+    .final-title {
+      font-size: clamp(1.9rem, 6vw, 2.8rem);
+      margin: 0 0 12px;
+      font-weight: 800;
+    }
+    .final-closing {
+      font-size: clamp(1.25rem, 4vw, 1.65rem);
+      line-height: 1.5;
+      margin: 0;
+      z-index: 2;
+    }
+
+    /* Sticker gatti ritagliati */
+    .sticker {
+      position: fixed;
+      object-fit: cover;
+      border: 5px solid #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .sticker-peek {
+      right: -24px;
+      top: 24%;
+      width: 96px;
+      height: 96px;
+      transform: rotate(-14deg);
+    }
+    .sticker-corner-tl {
+      left: 12px;
+      top: 14px;
+      width: 78px;
+      height: 78px;
+      transform: rotate(-10deg);
+    }
+    .sticker-corner-br {
+      right: 18px;
+      bottom: 78px;
+      width: 108px;
+      height: 108px;
+      transform: rotate(9deg);
+    }
+
+    .final-stickers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      align-items: center;
+      max-width: 620px;
+      margin: 26px 0;
+      z-index: 2;
+    }
+    .final-stickers img {
+      position: static;
+      pointer-events: auto;
+    }
+
+    /* Pulsante in fondo "non cliccare" */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #ffffff;
+      border-top: 1px solid #e5e7eb;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: center;
+      z-index: 20;
+    }
+    #dontClickBtn {
+      border-color: #991b1b;
+      color: #991b1b;
+      padding: 9px 16px;
+      font-size: 0.92rem;
+    }
+
+    /* Confetti */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Sticker sparsi nelle schermate -->
+  <img src="gatto4.jpg" alt="" class="sticker sticker-peek" />
+  <img src="gatto2.jpg" alt="" class="sticker sticker-corner-tl" />
+  <img src="gatto5.jpg" alt="" class="sticker sticker-corner-br" />
+
+  <!-- 1. Prima pagina: indovinello -->
+  <section id="screen-riddle" class="screen active">
+    <img src="gatto1.jpg" alt="Meme gatto" class="meme-img" />
+    <p class="riddle">
+      Ti sei dimenticato qualcosa di grosso,<br />
+      anche stavolta,<br />
+      e non è la memoria,<br />
+      che tanto non hai.
+    </p>
+    <div class="options">
+      <button class="opt-btn" data-opt="0">dare da mangiare ai gatti</button>
+      <button class="opt-btn" data-opt="1">dare da mangiare ai pesci</button>
+      <button class="opt-btn" data-opt="2">cambiare la lettiera</button>
+    </div>
+    <button id="fourthOptionBtn" type="button">ah scusa, dimenticavo, c'è la quarta opzione</button>
+    <div id="optFeedback" class="feedback"></div>
+  </section>
+
+  <!-- 2. Schermata opzione sbagliata -->
+  <section id="screen-wrong" class="screen">
+    <img id="wrongMeme" src="gatto2.jpg" alt="Meme gatto" class="meme-img" />
+    <p id="wrongText" class="riddle"></p>
+    <button id="backToRiddleBtn" type="button">torna indietro</button>
+  </section>
+
+  <!-- 3. Schermata gioco borsetta azzurra 3D -->
+  <section id="screen-game" class="screen">
+    <div id="gameArena" class="game-arena">
+      <button id="bagBtn" type="button" aria-label="Borsetta azzurra">
+        <svg viewBox="0 0 120 120" width="104" height="104" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bagGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#93c5fd" />
+              <stop offset="55%" stop-color="#3b82f6" />
+              <stop offset="100%" stop-color="#1d4ed8" />
+            </linearGradient>
+            <linearGradient id="strapGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#60a5fa" />
+              <stop offset="100%" stop-color="#1e40af" />
+            </linearGradient>
+          </defs>
+          <path d="M36 46 C36 20, 84 20, 84 46" fill="none" stroke="url(#strapGrad)" stroke-width="8" stroke-linecap="round" />
+          <rect x="20" y="44" width="80" height="60" rx="16" fill="url(#bagGrad)" />
+          <path d="M28 52 Q60 66 92 52" fill="none" stroke="#dbeafe" stroke-width="3" opacity="0.7" />
+          <rect x="52" y="58" width="16" height="12" rx="4" fill="#eff6ff" />
+        </svg>
+      </button>
+    </div>
+    <div id="tauntText" class="taunt"></div>
+  </section>
+
+  <!-- 4. Finale -->
+  <section id="screen-final" class="screen">
+    <h1 class="final-title">Il regalo di Natale</h1>
+    <div class="final-stickers">
+      <img src="gatto1.jpg" alt="" class="sticker" style="width:82px;height:82px;transform:rotate(-8deg);" />
+      <img src="gatto2.jpg" alt="" class="sticker" style="width:106px;height:106px;transform:rotate(7deg);" />
+      <img src="gatto3.jpg" alt="" class="sticker" style="width:74px;height:74px;transform:rotate(-12deg);" />
+      <img src="gatto4.jpg" alt="" class="sticker" style="width:98px;height:98px;transform:rotate(11deg);" />
+      <img src="gatto5.jpg" alt="" class="sticker" style="width:88px;height:88px;transform:rotate(-5deg);" />
+    </div>
+    <p class="final-closing">
+      Buon Natale 🤍🎄🐾<br />
+      Tika e Gino
+    </p>
+  </section>
+
+  <!-- 5. Schermata non cliccare -->
+  <section id="screen-dontclick" class="screen">
+    <img src="gatto3.jpg" alt="Gatto al computer" class="meme-img" />
+    <p class="riddle">ti ho detto di non cliccare</p>
+  </section>
+
+  <div class="bottom-bar">
+    <button id="dontClickBtn" type="button">non cliccare</button>
+  </div>
+
+  <script>
+    if (!location.hash.includes("regalo-natale")) {
+      history.replaceState(null, "", "#regalo-natale");
+    }
+
+    const screens = {
+      riddle: document.getElementById("screen-riddle"),
+      wrong: document.getElementById("screen-wrong"),
+      game: document.getElementById("screen-game"),
+      final: document.getElementById("screen-final"),
+      dontclick: document.getElementById("screen-dontclick"),
+    };
+
+    function showScreen(name) {
+      Object.values(screens).forEach((s) => s.classList.remove("active"));
+      screens[name].classList.add("active");
+    }
+
+    const wrongData = [
+      { img: "gatto2.jpg", text: "No, quelli li hai già dimenticati altre tre volte." },
+      { img: "gatto3.jpg", text: "Sbagliato, i pesci ti guardano pure male." },
+      { img: "gatto5.jpg", text: "Quella è una punizione, non il regalo." },
+    ];
+
+    const visited = new Set();
+    const optButtons = document.querySelectorAll(".opt-btn");
+    const fourthBtn = document.getElementById("fourthOptionBtn");
+    const optFeedback = document.getElementById("optFeedback");
+
+    optButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.opt);
+        visited.add(idx);
+        btn.classList.add("visited");
+
+        document.getElementById("wrongMeme").src = wrongData[idx].img;
+        document.getElementById("wrongText").textContent = wrongData[idx].text;
+        showScreen("wrong");
+
+        if (visited.size === 3) {
+          fourthBtn.classList.add("show");
+          optFeedback.textContent = "";
+        } else {
+          optFeedback.textContent = "Mancano ancora opzioni sbagliate da provare.";
+        }
+      });
+    });
+
+    document.getElementById("backToRiddleBtn").addEventListener("click", () => {
+      showScreen("riddle");
+    });
+
+    // Gioco borsetta che scappa per ~10 secondi
+    const arena = document.getElementById("gameArena");
+    const bagBtn = document.getElementById("bagBtn");
+    const tauntText = document.getElementById("tauntText");
+    const taunts = ["volevi", "scarso", "quasi", "troppo lento", "riprova papà"];
+    let gameStartTime = 0;
+    let canCatch = false;
+    let tauntIndex = 0;
+
+    function moveBag() {
+      if (canCatch) return;
+      const maxX = Math.max(20, arena.clientWidth - bagBtn.offsetWidth - 16);
+      const maxY = Math.max(20, arena.clientHeight - bagBtn.offsetHeight - 16);
+      const nextX = Math.floor(Math.random() * maxX);
+      const nextY = Math.floor(Math.random() * maxY);
+      bagBtn.style.transform = "none";
+      bagBtn.style.left = nextX + "px";
+      bagBtn.style.top = nextY + "px";
+      tauntText.textContent = taunts[tauntIndex % taunts.length];
+      tauntIndex++;
+    }
+
+    fourthBtn.addEventListener("click", () => {
+      showScreen("game");
+      gameStartTime = Date.now();
+      canCatch = false;
+      tauntIndex = 0;
+      tauntText.textContent = "";
+      bagBtn.style.left = "50%";
+      bagBtn.style.top = "50%";
+      bagBtn.style.transform = "translate(-50%, -50%)";
+
+      setTimeout(() => {
+        canCatch = true;
+        tauntText.textContent = "Ok, prendila pure.";
+      }, 10000);
+    });
+
+    bagBtn.addEventListener("pointerenter", () => {
+      if (Date.now() - gameStartTime < 10000) moveBag();
+    });
+
+    bagBtn.addEventListener("click", () => {
+      if (!canCatch && Date.now() - gameStartTime < 10000) {
+        moveBag();
+        return;
+      }
+      showScreen("final");
+      launchConfetti();
+    });
+
+    // Pulsante non cliccare
+    let dontClickCount = 0;
+    document.getElementById("dontClickBtn").addEventListener("click", () => {
+      dontClickCount++;
+      if (dontClickCount === 1) {
+        showScreen("dontclick");
+      } else {
+        window.location.href = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+      }
+    });
+
+    // Coriandoli
+    function launchConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#3b82f6", "#ef4444", "#22c55e", "#f59e0b", "#a855f7"];
+      const pieces = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: 7 + Math.random() * 7,
+        h: 10 + Math.random() * 10,
+        vy: 2.5 + Math.random() * 4.5,
+        vx: -2 + Math.random() * 4,
+        rot: Math.random() * Math.PI,
+        vRot: -0.15 + Math.random() * 0.3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+      }));
+
+      let frames = 0;
+      function tick() {
+        frames++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (frames < 260) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      tick();
+    }
+  </script>
+</body>
+</html>
 
